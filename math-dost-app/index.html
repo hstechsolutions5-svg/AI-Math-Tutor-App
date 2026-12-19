@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Dost - AI Maths Tutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main class="app">
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand">
+                <div class="badges" aria-hidden="true">🧮 🌈 ✨</div>
+                <h1>Math Dost - AI Maths Tutor</h1>
+                <p id="headerTagline">Math ko banao easy aur fun! • رياضي سکو • ریاضی سکھو</p>
+            </div>
+        </div>
+
+        <div class="control-bar">
+            <nav class="lang-bar" id="langBar" aria-label="Select explanation language">
+                <button type="button" class="lang-pill active" data-lang="roman_ur">Roman Urdu</button>
+                <button type="button" class="lang-pill" data-lang="sd" dir="rtl">سنڌي</button>
+                <button type="button" class="lang-pill" data-lang="pa" dir="rtl">پنجابی</button>
+                <button type="button" class="lang-pill" data-lang="en">English</button>
+            </nav>
+
+            <button
+                type="button"
+                class="ai-status-pill"
+                id="aiStatusBtn"
+                aria-expanded="false"
+                aria-controls="aiSettingsPanel"
+            >
+                <span class="status-dot offline" id="aiStatusDot" aria-hidden="true"></span>
+                <span id="aiStatusText">Offline Smart Mode</span>
+            </button>
+        </div>
+
+        <section class="ai-drawer" id="aiSettingsPanel" hidden aria-label="Free AI model settings">
+            <div class="ai-drawer-inner">
+                <h2 id="aiSettingsTitle">⚙️ Free AI Model Settings</h2>
+                <p class="ai-drawer-note" id="aiSettingsNote">
+                    Pure math is always verified locally for 100% accuracy. Free AI adds natural tutoring in your chosen language.
+                </p>
+
+                <div class="ai-field-grid">
+                    <div class="ai-field">
+                        <label for="aiModeSelect" id="aiModeLabel">AI Mode</label>
+                        <select id="aiModeSelect">
+                            <option value="offline">Offline Smart Mode (Default)</option>
+                            <option value="proxy">Free AI Proxy (/api/ai-tutor)</option>
+                            <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+                        </select>
+                    </div>
+
+                    <div class="ai-field custom-only" id="customEndpointWrap" hidden>
+                        <label for="aiEndpointInput" id="aiEndpointLabel">Endpoint URL</label>
+                        <input
+                            type="url"
+                            id="aiEndpointInput"
+                            placeholder="https://api.groq.com/openai/v1/chat/completions"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+
+                    <div class="ai-field custom-only" id="customModelWrap" hidden>
+                        <label for="aiModelInput" id="aiModelLabel">Model ID</label>
+                        <input
+                            type="text"
+                            id="aiModelInput"
+                            placeholder="llama-3.3-70b-versatile"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+
+                    <div class="ai-field custom-only" id="customKeyWrap" hidden>
+                        <label for="aiKeyInput" id="aiKeyLabel">API Key (session only)</label>
+                        <input
+                            type="password"
+                            id="aiKeyInput"
+                            placeholder="Stored only until this tab closes"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+                </div>
+
+                <div class="ai-drawer-actions">
+                    <button type="button" class="btn-solve btn-sm" id="aiSaveBtn">Save Settings</button>
+                    <button type="button" class="btn-secondary btn-sm" id="aiResetBtn">Reset to Offline</button>
+                    <button type="button" class="btn-ghost btn-sm" id="aiCloseBtn">Close</button>
+                </div>
+
+                <p class="ai-drawer-hint" id="aiSecurityHint">
+                    Keys entered here stay strictly in browser sessionStorage. For public hosting, use Free AI Proxy with host environment variables.
+                </p>
+                <p class="ai-save-msg" id="aiSaveMsg" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+    </header>
+
+    <nav class="tabs" id="tabBar" aria-label="Workspace sections">
+        <button type="button" class="tab-btn active" data-tab="solver" id="tabSolverBtn">🧮 Solver</button>
+        <button type="button" class="tab-btn" data-tab="chat" id="tabChatBtn">💬 AI Tutor</button>
+        <button type="button" class="tab-btn" data-tab="learn" id="tabLearnBtn">📚 Learn &amp; Practice</button>
+        <button type="button" class="tab-btn" data-tab="quiz" id="tabQuizBtn">🎯 Quiz (100)</button>
+    </nav>
+
+    <div class="content">
+        <!-- TAB 1: SOLVER -->
+        <section class="section tab-panel active" id="panel-solver" role="tabpanel" aria-labelledby="tabSolverBtn">
+            <div class="section-head">
+                <h2 id="solverHeading">Apna Math sawal likho</h2>
+                <span class="mini-badge" id="solverVerifiedBadge">Verified BODMAS + AI Ready</span>
+            </div>
+
+            <div class="solver-row">
+                <input
+                    type="text"
+                    id="mathInput"
+                    inputmode="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Enter numbers and math operators only"
+                    placeholder="Sirf numbers aur signs: 20 * 5"
+                >
+                <button type="button" class="btn-solve" id="solveBtn">Solve ✨</button>
+                <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
+            </div>
+
+            <div class="operator-pad" id="operatorPad" aria-label="Math operator buttons">
+                <span class="op-label" id="opPadLabel">Quick Signs:</span>
+                <button type="button" class="op-btn" data-insert="+">+</button>
+                <button type="button" class="op-btn" data-insert="−">−</button>
+                <button type="button" class="op-btn" data-insert="×">×</button>
+                <button type="button" class="op-btn" data-insert="÷">÷</button>
+                <button type="button" class="op-btn" data-insert="(">(</button>
+                <button type="button" class="op-btn" data-insert=")">)</button>
+            </div>
+
+            <div class="chips" id="presetChips">
+                <button type="button" class="chip" data-expr="25 + 14">25 + 14</button>
+                <button type="button" class="chip" data-expr="50 - 18">50 - 18</button>
+                <button type="button" class="chip" data-expr="20 × 5">20 × 5</button>
+                <button type="button" class="chip" data-expr="24 ÷ 4">24 ÷ 4</button>
+                <button type="button" class="chip" data-expr="(4 + 6) × 2">(4 + 6) × 2</button>
+            </div>
+
+            <div class="alert" id="mathAlert" role="alert" aria-live="assertive"></div>
+
+            <div class="answer-banner" id="answerBanner" hidden>
+                <span class="answer-text" id="answerText"></span>
+                <span class="source-pill" id="answerSourcePill">Verified Math</span>
+            </div>
+
+            <div class="steps-toolbar" id="stepsToolbar" hidden>
+                <button type="button" class="btn-secondary btn-sm" id="compareLangsBtn">
+                    Compare All (4 Languages)
+                </button>
+                <span class="ai-explain-status" id="aiExplainStatus" aria-live="polite"></span>
+            </div>
+
+            <div class="steps-grid single-mode" id="stepsGrid" hidden>
+                <article class="step-card" id="cardRoman" data-card-lang="roman_ur">
+                    <h3>🗣️ Roman Urdu</h3>
+                    <p id="stepRoman"></p>
+                </article>
+                <article class="step-card rtl-block" id="cardSindhi" data-card-lang="sd" dir="rtl">
+                    <h3>🌷 سنڌي (Sindhi)</h3>
+                    <p id="stepSindhi"></p>
+                </article>
+                <article class="step-card rtl-block" id="cardPunjabi" data-card-lang="pa" dir="rtl">
+                    <h3>🌾 پنجابی (Punjabi)</h3>
+                    <p id="stepPunjabi"></p>
+                </article>
+                <article class="step-card" id="cardEnglish" data-card-lang="en">
+                    <h3>📘 English</h3>
+                    <p id="stepEnglish"></p>
+                </article>
+            </div>
+
+            <div class="ai-note-card" id="aiStepCard" hidden>
+                <div class="ai-note-head">
+                    <span id="aiStepTitle">🤖 Free AI Explanation</span>
+                    <span class="source-pill ai" id="aiStepBadge">Free AI Model</span>
+                </div>
+                <p id="aiStepText"></p>
+            </div>
+        </section>
+
+        <!-- TAB 2: AI TUTOR CHAT -->
+        <section class="section tab-panel" id="panel-chat" role="tabpanel" aria-labelledby="tabChatBtn" hidden>
+            <div class="section-head">
+                <h2 id="chatHeading">💬 Math Dost AI Tutor</h2>
+                <button type="button" class="btn-secondary btn-sm" id="clearChatBtn">Clear Chat</button>
+            </div>
+
+            <p class="chat-subtitle" id="chatSubtitle">
+                Apna math sawal, word problem, ya table trick poochhein!
+            </p>
+
+            <div class="chips" id="chatStarterChips"></div>
+
+            <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="AI Tutor conversation"></div>
+
+            <div class="chat-composer">
+                <input
+                    type="text"
+                    id="chatInput"
+                    autocomplete="off"
+                    placeholder="Sawal likhein: 25 + 14 samjhao ya Fraction kya hai?"
+                    aria-label="Ask Math Dost AI Tutor"
+                >
+                <button type="button" class="btn-solve" id="chatSendBtn">Send ➤</button>
+            </div>
+        </section>
+
+        <!-- TAB 3: LEARN & PRACTICE -->
+        <section class="section tab-panel" id="panel-learn" role="tabpanel" aria-labelledby="tabLearnBtn" hidden>
+            <div class="section-head">
+                <h2 id="learnHeading">📚 Learn &amp; Practice Maths Topics</h2>
+            </div>
+
+            <div class="topics-grid" id="topicButtons">
+                <button type="button" class="btn-secondary active" data-topic="addition">➕ Addition</button>
+                <button type="button" class="btn-secondary" data-topic="subtraction">➖ Subtraction</button>
+                <button type="button" class="btn-secondary" data-topic="multiplication">✖ Multiplication</button>
+                <button type="button" class="btn-secondary" data-topic="division">➗ Division</button>
+                <button type="button" class="btn-secondary" data-topic="tables">🔢 Tables</button>
+                <button type="button" class="btn-secondary" data-topic="fractions">🍕 Fractions</button>
+            </div>
+
+            <div class="learn-split" id="learnSplit">
+                <div class="panel">
+                    <h3 id="lessonTitle" class="lesson-title">➕ Addition</h3>
+
+                    <div id="tableControls" hidden>
+                        <div class="table-nav">
+                            <button type="button" class="table-nav-btn" id="prevTableBtn">⬅️ Pichla</button>
+                            <span class="table-badge" id="tableBadge">Table of 2</span>
+                            <button type="button" class="table-nav-btn" id="nextTableBtn">Agla ➡️</button>
+                        </div>
+                        <div class="table-jump" id="tableJump"></div>
+                    </div>
+
+                    <div class="lesson-text" id="lessonText"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 id="practiceHeading">✍️ Practice Window</h3>
+                        <button type="button" class="btn-refresh" id="newPracticeBtn">🔄 Naye Sawal</button>
+                    </div>
+                    <div id="practiceList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: QUIZ (100 SCORE) -->
+        <section class="section tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tabQuizBtn" hidden>
+            <div class="section-head">
+                <h2 id="quizHeading">🎯 Maths Quiz (Max Score: 100)</h2>
+            </div>
+
+            <div class="quiz-buttons" id="quizButtons">
+                <button type="button" class="quiz-cat-btn active" data-cat="all">🌟 All (20)</button>
+                <button type="button" class="quiz-cat-btn" data-cat="addition">➕ Addition (10)</button>
+                <button type="button" class="quiz-cat-btn" data-cat="subtraction">➖ Subtraction (10)</button>
+                <button type="button" class="quiz-cat-btn" data-cat="multiplication">✖ Multiplication (10)</button>
+                <button type="button" class="quiz-cat-btn" data-cat="division">➗ Division (10)</button>
+            </div>
+
+            <div id="quizArea"></div>
+        </section>
+    </div>
+
+    <footer id="footerText">For young learners across Pakistan | Math Dost</footer>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
