@@ -1,0 +1,5 @@
+# Math Dost is a plain static site (HTML/CSS/vanilla JS) with no build step.
+# Netlify publishes the math-dost-app folder as-is.
+[build]
+  publish = "math-dost-app"
+  command = "echo 'No build step: static site'"
